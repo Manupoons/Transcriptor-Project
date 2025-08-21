@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Video Transcriptor</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+	<body>
+	<div class="container">
+		<h1>Video Transcriptor</h1>
+		<p>Upload a video file to extract audio and get a transcript.</p>
+		<form id="upload-form" action="/upload" method="post" enctype="multipart/form-data">
+			<input type="file" name="file" accept="video/*" required>
+			<button type="submit">Upload & Transcribe</button>
+		</form>
+		<div id="result"></div>
+	</div>
+
+	<script>
+		const form = document.getElementById("upload-form");
+		const resultDiv = document.getElementById("result");
+
+		form.addEventListener("submit", async (e) => {
+			e.preventDefault();
+			const formData = new FormData(form);
+			resultDiv.textContent = "Transcribing...";
+			try {
+				const response = await fetch("/upload", {
+					method: "POST",
+					body: formData
+				});
+				const data = await response.json();
+				resultDiv.innerHTML = `<p>${data.message}</p>
+										<p>Transcript file: <a href="${data.transcript_file}" target="_blank">${data.transcript_file}</a></p>`;
+			} catch (err) {
+				resultDiv.textContent = "Error uploading or transcribing video.";
+			}
+		});
+	</script>
+	</body>
+</html>
